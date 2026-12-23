@@ -4,7 +4,9 @@ Stockline traces inventory purchases and sales for a small trading business. The
 
 **Local links** · [Dashboard](http://localhost:3000) · [API](http://localhost:3000/api) · [Health](http://localhost:3000/api/health) · [Readiness](http://localhost:3000/api/ready)
 
-**Public release** is pending the repository and host details. No public application or repository URL has been verified. See [deployment](deploy/README.md).
+**Temporary HTTPS demo** · [Dashboard](https://hand-outline-visual-scanner.trycloudflare.com/) · [Authenticated API](https://hand-outline-visual-scanner.trycloudflare.com/api) · [Health](https://hand-outline-visual-scanner.trycloudflare.com/api/health) · [Readiness](https://hand-outline-visual-scanner.trycloudflare.com/api/ready)
+
+The demo was verified on 23 December 2026. Sign in with the separately shared reviewer credentials. This [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) depends on the host PC, Docker and a running tunnel. Its hostname changes when the tunnel restarts. For a persistent release see [deployment](deploy/README.md).
 
 ## Quick start
 
