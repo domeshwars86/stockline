@@ -2,11 +2,11 @@
 
 Stockline traces inventory purchases and sales for a small trading business. The dashboard shows the value of remaining stock, units on hand and the FIFO cost of units sold. Every sale links back to the batches it consumed.
 
+**Live on Render** · [Dashboard](https://stockline-lvhu.onrender.com/) · [Authenticated API](https://stockline-lvhu.onrender.com/api) · [Health](https://stockline-lvhu.onrender.com/api/health) · [Readiness](https://stockline-lvhu.onrender.com/api/ready)
+
+Use the separately shared reviewer login. The first visit after 15 minutes of inactivity can take about a minute while the [free service wakes up](https://render.com/docs/free). The review database expires on **22 January 2027**. On 23 December 2026 a fresh browser verified all nine events, FIFO allocations, refresh and logout. A second deployment retained the same data.
+
 **Local links** · [Dashboard](http://localhost:3000) · [API](http://localhost:3000/api) · [Health](http://localhost:3000/api/health) · [Readiness](http://localhost:3000/api/ready)
-
-**Temporary HTTPS demo** · [Dashboard](https://hand-outline-visual-scanner.trycloudflare.com/) · [Authenticated API](https://hand-outline-visual-scanner.trycloudflare.com/api) · [Health](https://hand-outline-visual-scanner.trycloudflare.com/api/health) · [Readiness](https://hand-outline-visual-scanner.trycloudflare.com/api/ready)
-
-The demo was verified on 23 December 2026. Sign in with the separately shared reviewer credentials. This [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) depends on the host PC, Docker and a running tunnel. Its hostname changes when the tunnel restarts. For a persistent release see [deployment](deploy/README.md).
 
 ## Quick start
 
