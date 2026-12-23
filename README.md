@@ -138,6 +138,9 @@ On Windows use `curl.exe`. Login sets a 30-minute HttpOnly, SameSite=Strict cook
 | POST /api/simulations | Send a UUID `Idempotency-Key`. HTTP 202 returns `id`. Reuse that key on request retry |
 | GET /api/simulations/:id | Published, applied, rejected and failed counts |
 | GET /api/stream | Authenticated server-sent revision and health messages |
+| GET /api/revision | Authenticated revision and health for clients behind proxies that buffer streams |
+
+On [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) the browser checks the revision every 1.25 seconds because the service does not support SSE. To test this transport elsewhere, open the dashboard with `?transport=poll`. The client fetches stock and ledger data when the committed revision changes.
 
 ## Verification
 

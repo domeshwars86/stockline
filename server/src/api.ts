@@ -94,14 +94,19 @@ export function createApp(healthy: () => boolean) {
   // One committed revision probe for all listeners. A reconnect always gets a fresh snapshot.
   const clients = new Set<Response>()
   let checking = false
+  async function currentRevision() {
+    const { rows } = await pool.query(`SELECT (SELECT count(*) FROM events) events,
+        count(*) runs, sum(published) published, sum(failed) failed FROM runs`)
+    return { revision: JSON.stringify(rows[0]), live: healthy() }
+  }
+  app.get('/api/revision', async (_req, res) => {
+    res.json(await currentRevision())
+  })
   async function notify() {
     if (checking || !clients.size) return
     checking = true
     try {
-      const { rows } = await pool.query(`SELECT (SELECT count(*) FROM events) events,
-        count(*) runs, sum(published) published, sum(failed) failed FROM runs`)
-      const revision = JSON.stringify(rows[0])
-      const live = healthy()
+      const { revision, live } = await currentRevision()
       for (const res of clients) {
         if (res.locals.token && !(await valid(res.locals.token))) {
           res.end('event: expired\ndata: {}\n\n')

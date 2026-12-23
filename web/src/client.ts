@@ -100,25 +100,51 @@ export function useLive() {
       last = Date.now(),
       connected = false
     const update = () => refresh((v) => v + 1)
+    const receive = (msg: { revision: string; live: boolean }) => {
+      if (!connected || revision !== msg.revision) update()
+      last = Date.now()
+      connected = true
+      revision = msg.revision
+      setConnection(msg.live ? 'Live' : 'Delayed')
+    }
     const offline = () => {
       connected = false
       channel?.close()
       setConnection('Offline')
     }
+    // Quick Tunnels buffer event streams. Poll a small authenticated revision
+    // there, or when explicitly requested behind another buffering proxy.
+    const polling =
+      location.hostname.endsWith('.trycloudflare.com') ||
+      new URLSearchParams(location.search).get('transport') === 'poll'
+    const abort = new AbortController()
+    let pending = false
+    async function poll() {
+      if (pending || !navigator.onLine) return
+      pending = true
+      try {
+        const msg = await api<{ revision: string; live: boolean }>(
+          'revision',
+          undefined,
+          undefined,
+          abort.signal,
+        )
+        if (!abort.signal.aborted && navigator.onLine) receive(msg)
+      } catch {
+        connected = false
+        if (!abort.signal.aborted) setConnection(navigator.onLine ? 'Stale' : 'Offline')
+      } finally {
+        pending = false
+      }
+    }
     function connect() {
       if (!navigator.onLine) return offline()
       channel?.close()
       setConnection('Reconnecting')
+      if (polling) return void poll()
       channel = new EventSource('/api/stream')
       channel.addEventListener('expired', expire)
-      channel.onmessage = (event) => {
-        const msg = JSON.parse(event.data)
-        if (!connected || revision !== msg.revision) update()
-        last = Date.now()
-        connected = true
-        revision = msg.revision
-        setConnection(msg.live ? 'Live' : 'Delayed')
-      }
+      channel.onmessage = (event) => receive(JSON.parse(event.data))
       channel.onerror = () => {
         connected = false
         setConnection(navigator.onLine ? 'Reconnecting' : 'Offline')
@@ -127,17 +153,22 @@ export function useLive() {
     connect()
     window.addEventListener('online', connect)
     window.addEventListener('offline', offline)
-    const interval = setInterval(() => {
-      if (!navigator.onLine) return offline()
-      if (Date.now() - last > 10000) {
-        last = Date.now()
-        connected = false
-        connect()
-        setConnection('Stale')
-      }
-      if (!connected) update()
-    }, 5000)
+    const interval = setInterval(
+      () => {
+        if (!navigator.onLine) return offline()
+        if (polling) return void poll()
+        if (Date.now() - last > 10000) {
+          last = Date.now()
+          connected = false
+          connect()
+          setConnection('Stale')
+        }
+        if (!connected) update()
+      },
+      polling ? 1250 : 5000,
+    )
     return () => {
+      abort.abort()
       clearInterval(interval)
       channel?.close()
       window.removeEventListener('online', connect)

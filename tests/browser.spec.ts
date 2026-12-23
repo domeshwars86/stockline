@@ -13,8 +13,8 @@ function monitor(page: Page) {
     if (!/ABORTED|INTERNET_DISCONNECTED|ERR_FAILED/.test(r.failure()?.errorText || '')) errors.push(r.url())
   })
 }
-async function login(page: Page) {
-  await page.goto('/')
+async function login(page: Page, path = '/') {
+  await page.goto(path)
   await page.getByLabel('User ID').fill('tester')
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByLabel('Password', { exact: true }).press('Enter')
@@ -44,7 +44,7 @@ test('sign in, real-time inventory, sale inspection, navigation, recovery and lo
     await page.getByText('Hide', { exact: true }).click()
     await page.getByRole('button', { name: 'Sign in' }).click()
     await expect(page.getByRole('alert')).toContainText('Incorrect')
-    await Promise.all([login(page), login(other)])
+    await Promise.all([login(page), login(other, '/?transport=poll')])
     await expect(page.getByText('No stock yet')).toBeVisible()
     await snap(page, 'empty')
   })
