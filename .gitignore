@@ -1,0 +1,16 @@
+/brief/
+/START_HERE.txt
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.log
+*.pem
+*.key
+/tmp/
+/.private/
+/evidence/

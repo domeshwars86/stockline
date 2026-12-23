@@ -1,0 +1,339 @@
+[
+  {
+    "event": {
+      "product_id": "PRD001",
+      "event_type": "purchase",
+      "quantity": 50,
+      "unit_price": 100,
+      "timestamp": "2025-07-12T10:00:00Z"
+    },
+    "expected": {
+      "event_number": 1,
+      "purchase_cost": "5000.00",
+      "stock": {
+        "PRD001": {
+          "quantity": 50,
+          "inventory_cost": "5000.00",
+          "average_unit_cost": "100.00"
+        }
+      },
+      "totals": {
+        "quantity": 50,
+        "inventory_cost": "5000.00",
+        "purchases": "5000.00",
+        "fifo_cost_sold": "0.00"
+      }
+    }
+  },
+  {
+    "event": {
+      "product_id": "PRD002",
+      "event_type": "purchase",
+      "quantity": 40,
+      "unit_price": 75.5,
+      "timestamp": "2025-07-12T10:01:00Z"
+    },
+    "expected": {
+      "event_number": 2,
+      "purchase_cost": "3020.00",
+      "stock": {
+        "PRD001": {
+          "quantity": 50,
+          "inventory_cost": "5000.00",
+          "average_unit_cost": "100.00"
+        },
+        "PRD002": {
+          "quantity": 40,
+          "inventory_cost": "3020.00",
+          "average_unit_cost": "75.50"
+        }
+      },
+      "totals": {
+        "quantity": 90,
+        "inventory_cost": "8020.00",
+        "purchases": "8020.00",
+        "fifo_cost_sold": "0.00"
+      }
+    }
+  },
+  {
+    "event": {
+      "product_id": "PRD001",
+      "event_type": "purchase",
+      "quantity": 30,
+      "unit_price": 120,
+      "timestamp": "2025-07-12T10:02:00Z"
+    },
+    "expected": {
+      "event_number": 3,
+      "purchase_cost": "3600.00",
+      "stock": {
+        "PRD001": {
+          "quantity": 80,
+          "inventory_cost": "8600.00",
+          "average_unit_cost": "107.50"
+        },
+        "PRD002": {
+          "quantity": 40,
+          "inventory_cost": "3020.00",
+          "average_unit_cost": "75.50"
+        }
+      },
+      "totals": {
+        "quantity": 120,
+        "inventory_cost": "11620.00",
+        "purchases": "11620.00",
+        "fifo_cost_sold": "0.00"
+      }
+    }
+  },
+  {
+    "event": {
+      "product_id": "PRD003",
+      "event_type": "purchase",
+      "quantity": 24,
+      "unit_price": 250,
+      "timestamp": "2025-07-12T10:03:00Z"
+    },
+    "expected": {
+      "event_number": 4,
+      "purchase_cost": "6000.00",
+      "stock": {
+        "PRD001": {
+          "quantity": 80,
+          "inventory_cost": "8600.00",
+          "average_unit_cost": "107.50"
+        },
+        "PRD002": {
+          "quantity": 40,
+          "inventory_cost": "3020.00",
+          "average_unit_cost": "75.50"
+        },
+        "PRD003": {
+          "quantity": 24,
+          "inventory_cost": "6000.00",
+          "average_unit_cost": "250.00"
+        }
+      },
+      "totals": {
+        "quantity": 144,
+        "inventory_cost": "17620.00",
+        "purchases": "17620.00",
+        "fifo_cost_sold": "0.00"
+      }
+    }
+  },
+  {
+    "event": {
+      "product_id": "PRD001",
+      "event_type": "sale",
+      "quantity": 60,
+      "timestamp": "2025-07-12T10:04:00Z"
+    },
+    "expected": {
+      "event_number": 5,
+      "allocations": [
+        {
+          "purchase_event": 1,
+          "quantity": 50,
+          "unit_price": "100.00",
+          "cost": "5000.00"
+        },
+        {
+          "purchase_event": 3,
+          "quantity": 10,
+          "unit_price": "120.00",
+          "cost": "1200.00"
+        }
+      ],
+      "sale_fifo_cost": "6200.00",
+      "stock": {
+        "PRD001": {
+          "quantity": 20,
+          "inventory_cost": "2400.00",
+          "average_unit_cost": "120.00"
+        },
+        "PRD002": {
+          "quantity": 40,
+          "inventory_cost": "3020.00",
+          "average_unit_cost": "75.50"
+        },
+        "PRD003": {
+          "quantity": 24,
+          "inventory_cost": "6000.00",
+          "average_unit_cost": "250.00"
+        }
+      },
+      "totals": {
+        "quantity": 84,
+        "inventory_cost": "11420.00",
+        "purchases": "17620.00",
+        "fifo_cost_sold": "6200.00"
+      }
+    }
+  },
+  {
+    "event": {
+      "product_id": "PRD001",
+      "event_type": "purchase",
+      "quantity": 20,
+      "unit_price": 135,
+      "timestamp": "2025-07-12T10:05:00Z"
+    },
+    "expected": {
+      "event_number": 6,
+      "purchase_cost": "2700.00",
+      "stock": {
+        "PRD001": {
+          "quantity": 40,
+          "inventory_cost": "5100.00",
+          "average_unit_cost": "127.50"
+        },
+        "PRD002": {
+          "quantity": 40,
+          "inventory_cost": "3020.00",
+          "average_unit_cost": "75.50"
+        },
+        "PRD003": {
+          "quantity": 24,
+          "inventory_cost": "6000.00",
+          "average_unit_cost": "250.00"
+        }
+      },
+      "totals": {
+        "quantity": 104,
+        "inventory_cost": "14120.00",
+        "purchases": "20320.00",
+        "fifo_cost_sold": "6200.00"
+      }
+    }
+  },
+  {
+    "event": {
+      "product_id": "PRD002",
+      "event_type": "sale",
+      "quantity": 12,
+      "timestamp": "2025-07-12T10:06:00Z"
+    },
+    "expected": {
+      "event_number": 7,
+      "allocations": [
+        {
+          "purchase_event": 2,
+          "quantity": 12,
+          "unit_price": "75.50",
+          "cost": "906.00"
+        }
+      ],
+      "sale_fifo_cost": "906.00",
+      "stock": {
+        "PRD001": {
+          "quantity": 40,
+          "inventory_cost": "5100.00",
+          "average_unit_cost": "127.50"
+        },
+        "PRD002": {
+          "quantity": 28,
+          "inventory_cost": "2114.00",
+          "average_unit_cost": "75.50"
+        },
+        "PRD003": {
+          "quantity": 24,
+          "inventory_cost": "6000.00",
+          "average_unit_cost": "250.00"
+        }
+      },
+      "totals": {
+        "quantity": 92,
+        "inventory_cost": "13214.00",
+        "purchases": "20320.00",
+        "fifo_cost_sold": "7106.00"
+      }
+    }
+  },
+  {
+    "event": {
+      "product_id": "PRD003",
+      "event_type": "purchase",
+      "quantity": 6,
+      "unit_price": 300,
+      "timestamp": "2025-07-12T10:07:00Z"
+    },
+    "expected": {
+      "event_number": 8,
+      "purchase_cost": "1800.00",
+      "stock": {
+        "PRD001": {
+          "quantity": 40,
+          "inventory_cost": "5100.00",
+          "average_unit_cost": "127.50"
+        },
+        "PRD002": {
+          "quantity": 28,
+          "inventory_cost": "2114.00",
+          "average_unit_cost": "75.50"
+        },
+        "PRD003": {
+          "quantity": 30,
+          "inventory_cost": "7800.00",
+          "average_unit_cost": "260.00"
+        }
+      },
+      "totals": {
+        "quantity": 98,
+        "inventory_cost": "15014.00",
+        "purchases": "22120.00",
+        "fifo_cost_sold": "7106.00"
+      }
+    }
+  },
+  {
+    "event": {
+      "product_id": "PRD001",
+      "event_type": "sale",
+      "quantity": 25,
+      "timestamp": "2025-07-12T10:08:00Z"
+    },
+    "expected": {
+      "event_number": 9,
+      "allocations": [
+        {
+          "purchase_event": 3,
+          "quantity": 20,
+          "unit_price": "120.00",
+          "cost": "2400.00"
+        },
+        {
+          "purchase_event": 6,
+          "quantity": 5,
+          "unit_price": "135.00",
+          "cost": "675.00"
+        }
+      ],
+      "sale_fifo_cost": "3075.00",
+      "stock": {
+        "PRD001": {
+          "quantity": 15,
+          "inventory_cost": "2025.00",
+          "average_unit_cost": "135.00"
+        },
+        "PRD002": {
+          "quantity": 28,
+          "inventory_cost": "2114.00",
+          "average_unit_cost": "75.50"
+        },
+        "PRD003": {
+          "quantity": 30,
+          "inventory_cost": "7800.00",
+          "average_unit_cost": "260.00"
+        }
+      },
+      "totals": {
+        "quantity": 73,
+        "inventory_cost": "11939.00",
+        "purchases": "22120.00",
+        "fifo_cost_sold": "10181.00"
+      }
+    }
+  }
+]

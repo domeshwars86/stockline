@@ -1,0 +1,39 @@
+{
+  "name": "stockline",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "engines": {
+    "node": ">=24.6.0"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "infra": "docker compose up -d --wait db kafka",
+    "migrate": "node server/src/manage.ts migrate",
+    "topic": "node server/src/manage.ts topic",
+    "bootstrap": "node server/src/manage.ts bootstrap",
+    "simulate": "node server/src/manage.ts simulate",
+    "dev": "vite build web && node --watch server/src/main.ts",
+    "build": "tsc -p server && vite build web",
+    "start": "node server/dist/main.js",
+    "lint": "eslint server/src web/src tests scripts",
+    "typecheck": "tsc -p server --noEmit && tsc -p web && tsc -p tests",
+    "test": "node --test tests/unit.test.ts",
+    "test:slice": "node tests/slice.ts",
+    "test:integration": "node --test tests/integration.test.ts",
+    "test:browser": "playwright test",
+    "test:assets": "node scripts/assets.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@playwright/test": "^1.55.0",
+    "typescript": "~5.9.3",
+    "eslint": "^10.0.0",
+    "typescript-eslint": "^8.50.0",
+    "@eslint/js": "^10.0.0",
+    "prettier": "^3.6.2"
+  }
+}
