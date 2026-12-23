@@ -282,3 +282,32 @@ test('browser writes require same origin, rate limit rejects the seventh simulat
   assert.equal((await request('logout', auth, 'POST')).status, 204)
   assert.equal((await request('ledger', { cookie })).status, 401)
 })
+test('fresh broker can reuse offsets while logical IDs stay unique across restarts', async () => {
+  const prior = process.env.STOCKLINE_BROKER_ID
+  const receipt = {
+    topic: 'inventory-events',
+    partition: 0,
+    offset: 0n,
+    id: 'render-1',
+    body: JSON.stringify({
+      product_id: 'COLD',
+      quantity: 5,
+      unit_price: '2.00',
+      event_type: 'purchase',
+      timestamp: '2025-07-12T10:00:00Z',
+    }),
+  }
+  try {
+    process.env.STOCKLINE_BROKER_ID = randomUUID()
+    assert.equal((await apply(receipt)).outcome, 'applied')
+    assert.equal((await apply(receipt)).outcome, 'replay')
+    process.env.STOCKLINE_BROKER_ID = randomUUID()
+    assert.equal((await apply({ ...receipt, id: 'render-2' })).outcome, 'applied')
+    assert.equal((await apply({ ...receipt, offset: 1n })).outcome, 'replay')
+    assert.equal((await stock('COLD')).inventory_cost, '20.00')
+    await reconcile()
+  } finally {
+    if (prior === undefined) delete process.env.STOCKLINE_BROKER_ID
+    else process.env.STOCKLINE_BROKER_ID = prior
+  }
+})

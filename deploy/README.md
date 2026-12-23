@@ -1,4 +1,16 @@
-# Deploy Stockline on an existing Docker host
+# Deploy Stockline
+
+## Render review deployment
+
+The [Blueprint](../render.yaml) requests one Free Docker web service and one Free PostgreSQL 17 database in Singapore. The database accepts only private connections. Use a workspace with a free database slot and sufficient included hours, build minutes and bandwidth. Read [Render's free limits](https://render.com/docs/free) before applying. The app sleeps after 15 idle minutes. A first visit wakes it and can take a minute or more. Free PostgreSQL **expires after 30 days**. Export or migrate the ledger before then if needed. A workspace with a payment method can incur overages.
+
+1. Run `npm ci` and `npm run setup` in a private clean checkout to generate a reviewer login. Keep the password and the generated `.env` private.
+2. Create a Render Blueprint from the GitHub repo, select the correct branch and review both Free plans. Supply the generated base64 bcrypt value of `LOGIN_HASH` as a secret. Keep the password out of the Blueprint. Render injects the internal database connection and external HTTPS origin. Use the generated onrender.com hostname. Future code deploys are manual.
+3. Check `/api/ready`, sign in and run nine events. Verify the same stock and allocations after a new startup. The CLI targets a local development broker. The public simulation button runs the producer in Render.
+
+The [Render image](Render.Dockerfile) includes the official experimental Apache Kafka native broker for this demo. Both listeners bind only to loopback. The [launcher](render-start.sh) creates a new single-node cluster at each boot and supervises it with Node. Each broker gets a new identity so reused offsets cannot mask fresh events. PostgreSQL stores the ledger, sessions and run cursor. With this ephemeral broker the producer advances the cursor only after Kafka acknowledges the event and the consumer commits it to PostgreSQL. An interruption can replay a step with the same logical ID, which the consumer deduplicates. There is no external ingestion or continuous consumption while asleep. For a permanent installation use durable Kafka and PostgreSQL.
+
+## Existing Docker host
 
 Use a long-running Linux VM with Docker Compose, persistent disk and an approved DNS name. The supplied stack runs a single KRaft broker and PostgreSQL on a private Docker network, Express and the consumer in one Node container, and Caddy as the only public listener. Obtain approval for costs, account creation, DNS or firewall changes if required. Never publish a development database, login or private reference files.
 
@@ -6,7 +18,7 @@ Use a long-running Linux VM with Docker Compose, persistent disk and an approved
 
 An existing Oracle Cloud Always Free Ampere A1 VM with sufficient free disk, CPU and memory is one candidate. Confirm the tenant's current entitlement and existing usage first. [Oracle’s resource limits](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) describe capacity constraints and idle reclamation. A free VM can be reclaimed, so maintain backups. [Oracle’s signup FAQ](https://www.oracle.com/cloud/free/faq/) explains payment verification. No new account or payment method is needed for an existing eligible host. The configuration is portable to other approved Docker VMs. Local verification covered Linux containers on amd64. Check image support on the target architecture before release.
 
-Avoid sleep-on-idle plans for this stack. [Render’s free service limits](https://render.com/docs/free) currently include an idle spin-down interval and expiring free databases. A suspended app cannot continuously consume inventory events. A static site alone cannot run this API, PostgreSQL or Kafka.
+Use an always-on host for a continuous external event feed.
 
 ## Release steps
 

@@ -10,6 +10,8 @@ The demo was verified on 23 December 2026. Sign in with the separately shared re
 
 ## Quick start
 
+For a PC-independent review deployment see [Render setup and free plan limits](deploy/README.md#render-review-deployment). The web service wakes on request. A free Render database expires after 30 days.
+
 Use Node.js 24.6 or later in the 24 LTS line, npm, Docker with Linux containers and Compose v2 or newer. Local ports 3000, 55432 and 19092 must be available. Use Chrome for the local browser test. GitHub Actions installs Chromium.
 
 ### Windows PowerShell

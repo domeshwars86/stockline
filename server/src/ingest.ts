@@ -14,13 +14,13 @@ export const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i
 
 export function apply(d: Delivery) {
   return transaction(async (db) => {
-    const coord = [d.topic, d.partition, d.offset.toString()]
+    const coord = [d.topic, d.partition, d.offset.toString(), process.env.STOCKLINE_BROKER_ID || '']
     const hash = createHash('sha256').update(d.body).digest('hex')
     const lock = async (key: string) =>
       db.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [key])
     await lock('coord:' + coord.join(':'))
     const seen = await db.query(
-      'SELECT id FROM events WHERE topic=$1 AND partition_id=$2 AND broker_offset=$3',
+      'SELECT id FROM events WHERE topic=$1 AND partition_id=$2 AND broker_offset=$3 AND broker_id=$4',
       coord,
     )
     if (seen.rowCount) return { id: seen.rows[0].id as string, outcome: 'replay' }
@@ -79,8 +79,8 @@ export function apply(d: Delivery) {
     const id: string = (
       await db.query(
         `INSERT INTO events
-      (topic,partition_id,broker_offset,logical_id,fingerprint,run_id,product_id,kind,quantity,occurred,outcome,reason,original)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
+      (topic,partition_id,broker_offset,broker_id,logical_id,fingerprint,run_id,product_id,kind,quantity,occurred,outcome,reason,original)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
         [
           ...coord,
           original ? null : logical,

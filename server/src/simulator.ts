@@ -47,7 +47,17 @@ export async function publishRun(id: string) {
           unit_price,
           timestamp,
         })
-        await producer.publish(product_id, body, `${id}:${i + 1}`, id)
+        const logical = `${id}:${i + 1}`
+        await producer.publish(product_id, body, logical, id)
+        // Render's broker is ephemeral. Keep the durable run cursor behind the
+        // consumer commit so a replacement instance can resend the same ID.
+        if (process.env.STOCKLINE_BROKER_ID) {
+          const deadline = Date.now() + 30000
+          while (!(await db.query('SELECT 1 FROM events WHERE logical_id=$1', [logical])).rowCount) {
+            if (Date.now() >= deadline) throw Error('Consumer acknowledgement timed out')
+            await sleep(100)
+          }
+        }
         await db.query('UPDATE runs SET published=$1 WHERE id=$2', [i + 1, id])
         if (i < plan.length - 1) await sleep(run.delay_ms)
       }
