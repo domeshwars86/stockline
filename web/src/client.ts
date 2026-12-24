@@ -61,7 +61,7 @@ export const date = (iso: string) =>
   })
 export const label = (id: string) =>
   (
-    ({ PRD001: 'Alloy brackets', PRD002: 'Cable sleeves', PRD003: 'Motor housings' }) as Record<
+    ({ PRD001: 'Wireless Mouse', PRD002: 'USB Cable', PRD003: 'Keyboard' }) as Record<
       string,
       string
     >
